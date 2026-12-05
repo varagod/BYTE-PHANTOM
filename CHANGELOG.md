@@ -1,5 +1,14 @@
 # BYTE PHANTOM — Changelog
 
+## v1.26.0 — SECURITY POSTURE AUDIT
+- Replaced the fictional ENCRYPTION BREAKER training card in the same final catalogue position with a live SECURITY POSTURE AUDIT; the 12-card catalogue and navigation remain unchanged.
+- Windows reads Microsoft Defender availability, antivirus/antispyware and real-time protection flags, signature age, Secure Boot state when supported, BitLocker volume protection/encryption state, UAC configuration and the latest installed hotfix metadata.
+- Android reads the OS security patch level, secure-screen-lock signal, storage-encryption status, target SDK and BYTE PHANTOM app debug/version metadata.
+- Android does not claim to verify Play Protect, bootloader lock state or the security of other applications; these signals are not exposed to this ordinary app.
+- Unavailable values remain explicitly unknown. No security setting, service, policy, encryption state or privilege is changed; no network request or new Android permission is introduced.
+- The operation catalogue now contains ten live tools and two remaining fictional simulations.
+- Updated release metadata and both platform build pipelines to v1.26.0.
+
 ## v1.25.0 — DEVICE INVENTORY
 - Replaced the fictional DEVICE INFILTRATION scenario with DEVICE INVENTORY in the same catalogue position; the 12-card count, navigation labels, grouping and page layout remain unchanged.
 - Windows reads local computer manufacturer/model, operating-system name/version/build/architecture, processor model and core/thread counts, physical memory totals/availability, and fixed-disk total/free capacity using read-only CIM queries.
