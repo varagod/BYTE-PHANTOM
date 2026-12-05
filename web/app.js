@@ -14,7 +14,7 @@
     { id:"mainframe-override", name:"MAINFRAME OVERRIDE", icon:"▤", tone:"", category:"access", description:"Run a fictional access-control puzzle inside an imaginary mainframe environment.", target:"PHANTOM_MAINFRAME_X", stages:["Loading virtual mainframe","Checking mock access layers","Resolving local control puzzle","Restoring default sandbox state"], result:["MAINFRAME: VIRTUAL-X","CONTROL LAYERS: 05 DEMO LAYERS","OVERRIDE: SIMULATION COMPLETE","SYSTEM STATE: RESTORED"] },
     { id:"file-integrity", name:"FILE INTEGRITY", icon:"⌗", tone:"amber-card", category:"data", description:"Select one file with the operating-system picker, calculate its SHA-256 digest, and optionally compare it with a known hash. Read-only; no file upload or modification.", target:"ONE USER-SELECTED FILE", live:true, liveType:"file-integrity" },
     { id:"process-intelligence", name:"PROCESS INTELLIGENCE", icon:"◌", tone:"cyan-card", category:"recon", description:"Windows: inspect up to 80 local processes with PID, working-set memory, CPU time and available path. Android: inspect only the BYTE PHANTOM app process and memory, not other apps.", target:"LOCAL PROCESS INVENTORY", live:true, liveType:"process-intelligence" },
-    { id:"encryption-breaker", name:"ENCRYPTION BREAKER", icon:"⟡", tone:"amber-card", category:"data", description:"Solve a toy cipher embedded in the simulator. No external files or real encrypted data are used.", target:"TOY_CIPHER_C-12", stages:["Loading built-in toy cipher","Mapping sample substitution table","Resolving training puzzle","Verifying local demonstration"], result:["CIPHER: C-12 / TOY EXERCISE","PUZZLE: SOLVED LOCALLY","REAL ENCRYPTION: UNTOUCHED","OUTPUT: FICTIONAL TRAINING TEXT"] }
+    { id:"security-posture-audit", name:"SECURITY POSTURE AUDIT", icon:"⬡", tone:"red-card", category:"data", description:"Review local operating-system security signals: Microsoft Defender, Secure Boot, BitLocker and UAC on Windows; Android security patch, screen lock and encryption signals. Read-only; unavailable signals remain unknown.", target:"THIS DEVICE / LOCAL SECURITY CONFIGURATION", live:true, liveType:"security-posture-audit" }
   ];
 
 
@@ -352,6 +352,7 @@
         operation.liveType === "credential-lab" ? "LIVE / CRYPTO RANDOM" :
         operation.liveType === "firewall-intelligence" ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "LIVE / OS-LIMITED" : "LIVE / FIREWALL") :
         operation.liveType === "camera-privacy-audit" ? "LIVE / PRIVACY AUDIT" :
+        operation.liveType === "security-posture-audit" ? "LIVE / SECURITY AUDIT" :
         "LIVE / READ-ONLY")
       : "SIMULATION";
     info.appendChild(state);
@@ -382,6 +383,7 @@
     const firewallIntelligenceOperation = operation.liveType === "firewall-intelligence";
     const cameraPrivacyOperation = operation.liveType === "camera-privacy-audit";
     const powerBatteryOperation = operation.liveType === "power-battery-intelligence";
+    const securityPostureOperation = operation.liveType === "security-posture-audit";
     ++liveScanSequence;
     networkRadarSessionToken = liveScanSequence;
     networkRadarKnownDevices = new Map();
@@ -402,14 +404,15 @@
         credentialLabOperation ? "LIVE CREDENTIAL LAB / WEB CRYPTO" :
         firewallIntelligenceOperation ? "LIVE FIREWALL INTELLIGENCE / ACTIVE POLICY" :
         cameraPrivacyOperation ? "LIVE CAMERA PRIVACY AUDIT / PERMISSION ONLY" :
-        powerBatteryOperation ? "LIVE POWER & BATTERY INTELLIGENCE / READ-ONLY" : "LIVE WINDOWS INTELLIGENCE")
+        powerBatteryOperation ? "LIVE POWER & BATTERY INTELLIGENCE / READ-ONLY" :
+        securityPostureOperation ? "LIVE SECURITY POSTURE AUDIT / READ-ONLY" : "LIVE WINDOWS INTELLIGENCE")
       : "SIMULATION MODULE";
     $("modalTargetLabel").textContent = liveOperation
-      ? (networkOperation ? "LOCAL NETWORK SCOPE" : fileIntegrityOperation ? "USER-SELECTED FILE" : processIntelligenceOperation ? "LOCAL PROCESS SCOPE" : credentialLabOperation ? "LOCAL SECURE RANDOM GENERATOR" : firewallIntelligenceOperation ? "OPERATING-SYSTEM FIREWALL" : cameraPrivacyOperation ? "CAMERA PRIVACY SETTINGS" : powerBatteryOperation ? "DEVICE POWER TELEMETRY" : "HOST SCOPE")
+      ? (networkOperation ? "LOCAL NETWORK SCOPE" : fileIntegrityOperation ? "USER-SELECTED FILE" : processIntelligenceOperation ? "LOCAL PROCESS SCOPE" : credentialLabOperation ? "LOCAL SECURE RANDOM GENERATOR" : firewallIntelligenceOperation ? "OPERATING-SYSTEM FIREWALL" : cameraPrivacyOperation ? "CAMERA PRIVACY SETTINGS" : powerBatteryOperation ? "DEVICE POWER TELEMETRY" : securityPostureOperation ? "LOCAL SECURITY CONFIGURATION" : "HOST SCOPE")
       : "SIMULATED TARGET";
     $("modalTarget").textContent = operation.target;
     $("modalTargetTag").textContent = liveOperation
-      ? (networkOperation ? "PRIVATE IPV4 / ACTIVE" : fileIntegrityOperation ? "USER CONSENT / READ ONLY" : processIntelligenceOperation ? "LOCAL / READ ONLY" : credentialLabOperation ? "DEVICE CSPRNG / LOCAL" : firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID API LIMITED" : "WINDOWS ACTIVE STORE") : cameraPrivacyOperation ? "NO CAMERA ACCESS" : powerBatteryOperation ? "LOCAL SENSORS / READ ONLY" : "LOCAL / READ-ONLY")
+      ? (networkOperation ? "PRIVATE IPV4 / ACTIVE" : fileIntegrityOperation ? "USER CONSENT / READ ONLY" : processIntelligenceOperation ? "LOCAL / READ ONLY" : credentialLabOperation ? "DEVICE CSPRNG / LOCAL" : firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID API LIMITED" : "WINDOWS ACTIVE STORE") : cameraPrivacyOperation ? "NO CAMERA ACCESS" : powerBatteryOperation ? "LOCAL SENSORS / READ ONLY" : securityPostureOperation ? "OS SECURITY SIGNALS / READ ONLY" : "LOCAL / READ-ONLY")
       : "DEMO / FICTIONAL";
     $("modalSafety").textContent = liveOperation
       ? (networkOperation ? "PRIVATE LAN ONLY · ICMP + ARP DISCOVERY · NO PORT SCANNING" :
@@ -419,6 +422,7 @@
         firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID DOES NOT EXPOSE GLOBAL FIREWALL RULES · NO INFERENCE" : "ACTIVE POLICY STORE · READ ONLY · NO RULE CHANGES · NO UAC") :
         cameraPrivacyOperation ? "PERMISSION AND CONSENT AUDIT ONLY · CAMERA NEVER OPENED · NO FRAMES · NO RECORDING" :
         powerBatteryOperation ? "BATTERY / POWER METADATA ONLY · NO SETTINGS CHANGED · NO CALIBRATION · NO NETWORK" :
+        securityPostureOperation ? "LOCAL SECURITY METADATA ONLY · NO REMEDIATION · NO PRIVILEGE CHANGE · NO NETWORK" :
         "READ-ONLY INVENTORY · NO NETWORK PROBES · NO SYSTEM CHANGES")
       : "SIMULATED OUTPUT · NO REAL TARGET OR DEVICE ACCESS";
     $("cameraPrivacyOptions").hidden = !cameraPrivacyOperation;
@@ -459,7 +463,8 @@
         processIntelligenceOperation ? "READ PROCESS INTELLIGENCE <span>↗</span>" :
         credentialLabOperation ? "GENERATE SECURE PASSWORD <span>↗</span>" :
         firewallIntelligenceOperation ? "INSPECT FIREWALL STATUS <span>↗</span>" :
-        cameraPrivacyOperation ? "AUDIT CAMERA PRIVACY SETTINGS <span>↗</span>" : "RUN LIVE SYSTEM SCAN <span>↗</span>")
+        cameraPrivacyOperation ? "AUDIT CAMERA PRIVACY SETTINGS <span>↗</span>" :
+        securityPostureOperation ? "RUN SECURITY POSTURE AUDIT <span>↗</span>" : "RUN LIVE SYSTEM SCAN <span>↗</span>")
       : "INITIALIZE SIMULATION <span>▶</span>";
     $("operationModal").classList.add("open");
     $("operationModal").setAttribute("aria-hidden", "false");
@@ -1027,6 +1032,110 @@
     return lines.join("\n");
   }
 
+  function buildSecurityPostureReport(result) {
+    const lines = [
+      "╔══ BYTE PHANTOM / SECURITY POSTURE AUDIT ═══════╗",
+      "PLATFORM       " + String(result.platform || "UNKNOWN"),
+      "COLLECTED      " + new Date(result.collectedAt || Date.now()).toLocaleString()
+    ];
+    let warning = false;
+    if (result.platform === "ANDROID") {
+      const secure = result.deviceSecure;
+      const encryption = String(result.encryptionStatus || "NOT AVAILABLE");
+      const patch = String(result.securityPatchLevel || "NOT AVAILABLE");
+      lines.push(
+        "DEVICE         " + String(result.deviceModel || "ANDROID DEVICE"),
+        "ANDROID        " + String(result.osVersion || "NOT REPORTED"),
+        "SECURITY PATCH " + patch,
+        "SCREEN LOCK    " + (secure === true ? "SECURE LOCK CONFIGURED" : secure === false ? "NO SECURE LOCK REPORTED" : "NOT AVAILABLE"),
+        "ENCRYPTION     " + encryption,
+        "APP VERSION    " + String(result.appVersion || "NOT REPORTED"),
+        "TARGET SDK     " + String(result.targetSdkVersion == null ? "NOT REPORTED" : result.targetSdkVersion),
+        "APP DEBUGGABLE " + (result.appDebuggable === true ? "YES / DEBUG BUILD" : result.appDebuggable === false ? "NO" : "NOT AVAILABLE")
+      );
+      warning = secure === false || encryption === "INACTIVE";
+      lines.push(
+        "",
+        "NOT EXPOSED    PLAY PROTECT VERDICT / BOOTLOADER LOCK STATE",
+        "SCOPE          DEVICE SECURITY METADATA + BYTE PHANTOM PACKAGE",
+        "NOTE           App debug flag describes this build, not the device's overall security."
+      );
+    } else {
+      const defender = result.defender || {};
+      const bitlocker = Array.isArray(result.bitlockerVolumes) ? result.bitlockerVolumes : [];
+      const uac = result.uac || {};
+      const secureBoot = result.secureBoot || {};
+      lines.push(
+        "COMPUTER       " + String(result.computerName || "LOCAL HOST"),
+        "DEFENDER       " + String(defender.available === true ? "AVAILABLE" : "NOT AVAILABLE"),
+        "ANTIVIRUS      " + (defender.antivirusEnabled == null ? "NOT REPORTED" : defender.antivirusEnabled ? "ENABLED" : "DISABLED"),
+        "REAL-TIME      " + (defender.realTimeProtectionEnabled == null ? "NOT REPORTED" : defender.realTimeProtectionEnabled ? "ON" : "OFF"),
+        "SIGNATURE AGE  " + (defender.signatureAgeDays == null ? "NOT REPORTED" : defender.signatureAgeDays + " DAYS"),
+        "SECURE BOOT    " + (secureBoot.enabled == null ? "NOT AVAILABLE / UNSUPPORTED" : secureBoot.enabled ? "ENABLED" : "DISABLED"),
+        "UAC            " + (uac.enabled == null ? "NOT REPORTED" : uac.enabled ? "ENABLED" : "DISABLED"),
+        "UAC PROMPT     " + String(uac.promptBehavior || "NOT REPORTED"),
+        "BITLOCKER VOLUMES " + bitlocker.length
+      );
+      bitlocker.slice(0, 12).forEach(volume => {
+        lines.push("  " + String(volume.mountPoint || "VOLUME") + " / " + String(volume.volumeStatus || "UNKNOWN") +
+          " / PROTECTION " + String(volume.protectionStatus || "UNKNOWN") +
+          " / " + String(volume.encryptionPercentage == null ? "N/A" : volume.encryptionPercentage + "%"));
+      });
+      lines.push("LATEST UPDATE  " + String(result.latestUpdate && result.latestUpdate.hotFixId || "NOT REPORTED") +
+        (result.latestUpdate && result.latestUpdate.installedOn ? " / " + result.latestUpdate.installedOn : ""));
+      warning = defender.realTimeProtectionEnabled === false || secureBoot.enabled === false || uac.enabled === false;
+      lines.push(
+        "",
+        "SCOPE          LOCAL WINDOWS SECURITY CONFIGURATION",
+        "SYSTEM CHANGES NONE · NO UAC · NO POLICY OR SERVICE CHANGES",
+        "LIMITATION     Some security providers may be unavailable or managed by organization policy."
+      );
+    }
+    lines.push("NETWORK        NO NETWORK PROBES · NO DATA UPLOAD", "╚══════════════════════════════════════════════════╝");
+    return {report:lines.join("\n"),warning};
+  }
+
+  async function runLiveSecurityPostureAudit(operation) {
+    const bridge = getNetworkRadarBridge();
+    if (!bridge || typeof bridge.getSecurityPosture !== "function") {
+      showNativeModuleError(operation,"The native security posture query is unavailable. Install the latest Windows EXE or Android APK.");
+      return;
+    }
+    const runToken = -(++liveScanSequence);
+    operationTimer = runToken;
+    $("progressArea").hidden = false;
+    $("modalResult").hidden = true;
+    $("copyModuleReport").hidden = true;
+    $("runOperation").disabled = true;
+    $("runOperation").textContent = "AUDITING LOCAL SECURITY...";
+    $("progressLabel").textContent = "READ-ONLY SECURITY SNAPSHOT";
+    $("progressPercent").textContent = "20%";
+    $("progressBar").style.width = "20%";
+    $("progressOutput").textContent = [
+      "╔══ BYTE PHANTOM / SECURITY POSTURE AUDIT ═══════╗",
+      "[READ] Inspecting available local OS security signals",
+      "[SAFE] No services, policies or security settings changed",
+      "[SAFE] No privilege escalation or network request",
+      "[WAIT] Collecting Defender / encryption / platform metadata..."
+    ].join("\n");
+    try {
+      const result = await bridge.getSecurityPosture();
+      if (selectedOperation !== operation || !$("operationModal").classList.contains("open")) return;
+      if (!result || result.supported !== true) throw new Error(result && result.reason ? result.reason : "The operating system did not return a security posture snapshot.");
+      const formatted = buildSecurityPostureReport(result);
+      const payload = JSON.stringify({app:"BYTE PHANTOM",report:"SECURITY POSTURE AUDIT",...result},null,2);
+      const summary = result.platform === "ANDROID"
+        ? "Android security patch " + String(result.securityPatchLevel || "not reported") + " / screen lock " + (result.deviceSecure === true ? "secure" : result.deviceSecure === false ? "not configured" : "unknown")
+        : "Windows Defender " + (result.defender && result.defender.realTimeProtectionEnabled === true ? "real-time ON" : "status reviewed") + " / Secure Boot " + (result.secureBoot && result.secureBoot.enabled === true ? "ON" : "not confirmed");
+      completeNativeModule(operation,formatted.report,payload,summary,formatted.warning);
+    } catch (error) {
+      showNativeModuleError(operation,error && error.message ? error.message : String(error));
+    } finally {
+      if (operationTimer === runToken) operationTimer = null;
+      if (selectedOperation === operation && $("operationModal").classList.contains("open")) $("runOperation").disabled = false;
+    }
+  }
+
   async function runLiveDeviceInventory(operation) {
     const bridge = getNetworkRadarBridge();
     if (!bridge || typeof bridge.getDeviceInventory !== "function") { showNativeModuleError(operation,"The native device inventory is unavailable in this build. Install the latest Windows EXE or Android APK."); return; }
@@ -1204,6 +1313,7 @@
       else if (operation.liveType === "camera-privacy-audit") runLiveCameraPrivacyAudit(operation);
       else if (operation.liveType === "power-battery-intelligence") runLivePowerBatteryIntelligence(operation);
       else if (operation.liveType === "device-inventory") runLiveDeviceInventory(operation);
+      else if (operation.liveType === "security-posture-audit") runLiveSecurityPostureAudit(operation);
       else runLiveSystemScan(operation);
       return;
     }
@@ -2850,6 +2960,8 @@
         openCameraPrivacySettings: () => desktop.openCameraPrivacySettings(),
         getPowerBatterySnapshot: () => desktop.getPowerBatterySnapshot(),
         getDeviceInventory: () => desktop.getDeviceInventory(),
+        getSecurityPosture: () => desktop.getSecurityPosture(),
+        getSecurityPosture: () => desktop.getSecurityPosture(),
         pickAndHashFile: expectedSha256 => desktop.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         applyDnsResolver: settings => desktop.applyDnsResolver(settings || {}),
         restoreDnsResolver: options => desktop.restoreDnsResolver(options || {})
@@ -2892,6 +3004,8 @@
         openCameraPrivacySettings: () => networkRadarAndroidPlugin.openCameraPrivacySettings(),
         getPowerBatterySnapshot: () => networkRadarAndroidPlugin.getPowerBatterySnapshot(),
         getDeviceInventory: () => networkRadarAndroidPlugin.getDeviceInventory(),
+        getSecurityPosture: () => networkRadarAndroidPlugin.getSecurityPosture(),
+        getSecurityPosture: () => networkRadarAndroidPlugin.getSecurityPosture(),
         pickAndHashFile: expectedSha256 => networkRadarAndroidPlugin.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         openDnsSettings: () => networkRadarAndroidPlugin.openDnsSettings()
       };
