@@ -932,7 +932,7 @@
         "SYSTEM UPTIME  " + (result.uptimeSeconds == null ? "NOT REPORTED" : Math.floor(result.uptimeSeconds / 3600) + " h " + Math.floor((result.uptimeSeconds % 3600) / 60) + " m")
       );
       if (!batteries.length) {
-        lines.push("", "BATTERY STATUS NO BATTERY DETECTED", "POWER SOURCE   AC / DESKTOP POWER OR UNREPORTED");
+        lines.push("", "BATTERY STATUS NO BATTERY DETECTED", "POWER SOURCE   NOT REPORTED");
       }
       batteries.forEach((battery,index) => {
         lines.push(
