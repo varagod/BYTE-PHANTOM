@@ -1,13 +1,14 @@
 {
   "name": "BYTE PHANTOM",
-  "version": "1.24.0",
-  "build": "1.24.0",
+  "version": "1.25.0",
+  "build": "1.25.0",
   "release": "2026-12-04",
   "platforms": [
     "Windows x64",
     "Android"
   ],
   "realCapabilities": [
+    "DEVICE INVENTORY: Windows reads local computer manufacturer/model, OS/build/architecture, processor model/core counts, physical memory and fixed-disk capacity/free space. Android reads manufacturer/model/device, Android release/API, supported ABI, available CPU core count, memory, display resolution/density and app-data volume capacity/free space. Read-only; no root, no serial-number collection, no new permissions, no network requests.",
     "POWER & BATTERY INTELLIGENCE: Windows reads Win32_Battery, optional root/WMI design and full-charge capacity, active power plan and system uptime. Android reads sticky battery status, charge level, health, plug source, temperature, voltage, supported BatteryManager counters and PowerManager battery-saver state. Read-only; no calibration or power-profile changes.",
     "CAMERA PRIVACY AUDIT: Windows read-only inspection of current-user camera consent, desktop-app consent, LetAppsAccessCamera device policy and recorded per-app webcam access entries/timestamps; Android checks only BYTE PHANTOM's own declared CAMERA permission, current permission grant and AppOps mode. No camera device is enumerated or opened, no frames are captured, and no camera permission is added.",
     "FIREWALL INTELLIGENCE: Windows reads the effective Windows Defender Firewall ActiveStore profiles, service state, default inbound/outbound actions, enabled-rule direction/action counts and up to 120 enabled rule summaries. Read-only; no rules are modified and no elevation prompt or network probe is requested.",
