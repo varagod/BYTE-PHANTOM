@@ -253,6 +253,57 @@ public class NetworkRadarPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getDeviceInventory(PluginCall call) {
+        try {
+            Context context = getContext();
+            ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+            if (activityManager != null) activityManager.getMemoryInfo(memory);
+            android.util.DisplayMetrics display = context.getResources().getDisplayMetrics();
+            File dataDirectory = context.getFilesDir();
+            long totalStorage = dataDirectory.getTotalSpace();
+            long freeStorage = dataDirectory.getUsableSpace();
+
+            JSObject result = new JSObject();
+            result.put("supported", true);
+            result.put("platform", "ANDROID");
+            result.put("collectedAt", java.time.Instant.now().toString());
+            result.put("manufacturer", Build.MANUFACTURER);
+            result.put("model", Build.MODEL);
+            result.put("deviceName", Build.DEVICE);
+            result.put("osName", "Android");
+            result.put("osVersion", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+            result.put("architecture", Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : System.getProperty("os.arch", "UNKNOWN"));
+            result.put("cpuName", "CPU model string not exposed by the standard Android app API");
+            result.put("cpuCores", Runtime.getRuntime().availableProcessors());
+            result.put("logicalProcessors", Runtime.getRuntime().availableProcessors());
+            if (memory.totalMem > 0) result.put("memoryTotalBytes", memory.totalMem);
+            if (memory.availMem > 0) result.put("memoryAvailableBytes", memory.availMem);
+            result.put("display", display.widthPixels + " x " + display.heightPixels + " px @ " + display.densityDpi + " dpi");
+            JSArray storage = new JSArray();
+            if (totalStorage > 0) {
+                JSObject volume = new JSObject();
+                volume.put("name", "APP DATA VOLUME");
+                volume.put("mount", dataDirectory.getAbsolutePath());
+                volume.put("totalBytes", totalStorage);
+                volume.put("freeBytes", freeStorage);
+                storage.put(volume);
+            }
+            result.put("storage", storage);
+            result.put("scope", "ANDROID BUILD / MEMORY / DISPLAY / APP DATA VOLUME");
+            result.put("systemChangesMade", false);
+            result.put("rootRequired", false);
+            result.put("permissionsAdded", false);
+            result.put("networkRequestsMade", false);
+            result.put("serialNumbersCollected", false);
+            call.resolve(result);
+        } catch (Exception exception) {
+            call.reject("Android device inventory failed: " +
+                (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage()), exception);
+        }
+    }
+
+    @PluginMethod
     public void getCameraPrivacySnapshot(PluginCall call) {
         try {
             String packageName = getContext().getPackageName();
