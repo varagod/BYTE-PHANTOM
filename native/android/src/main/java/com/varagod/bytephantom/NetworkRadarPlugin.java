@@ -9,6 +9,8 @@ import android.os.Build;
 import android.os.BatteryManager;
 import android.os.PowerManager;
 import android.app.ActivityManager;
+import android.app.KeyguardManager;
+import android.app.admin.DevicePolicyManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Debug;
@@ -299,6 +301,58 @@ public class NetworkRadarPlugin extends Plugin {
             call.resolve(result);
         } catch (Exception exception) {
             call.reject("Android device inventory failed: " +
+                (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage()), exception);
+        }
+    }
+
+
+    @PluginMethod
+    public void getSecurityPosture(PluginCall call) {
+        try {
+            Context context = getContext();
+            PackageManager packageManager = context.getPackageManager();
+            PackageInfo packageInfo = packageManager.getPackageInfo(context.getPackageName(), 0);
+            KeyguardManager keyguard = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+            Boolean deviceSecure = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && keyguard != null) {
+                deviceSecure = keyguard.isDeviceSecure();
+            }
+
+            DevicePolicyManager policy = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            int encryptionCode = policy == null ? -1 : policy.getStorageEncryptionStatus();
+            String encryptionStatus;
+            if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE) encryptionStatus = "ACTIVE";
+            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER) encryptionStatus = "ACTIVE_PER_USER";
+            else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE) encryptionStatus = "INACTIVE";
+            else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) encryptionStatus = "UNSUPPORTED";
+            else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING) encryptionStatus = "ACTIVATING";
+            else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_DEFAULT) encryptionStatus = "DEFAULT / NOT REPORTED";
+            else encryptionStatus = "NOT AVAILABLE";
+
+            boolean debuggable = (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            JSObject result = new JSObject();
+            result.put("supported", true);
+            result.put("platform", "ANDROID");
+            result.put("collectedAt", java.time.Instant.now().toString());
+            result.put("deviceModel", Build.MANUFACTURER + " " + Build.MODEL);
+            result.put("osVersion", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+            result.put("securityPatchLevel", Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? Build.VERSION.SECURITY_PATCH : "NOT AVAILABLE");
+            if (deviceSecure != null) result.put("deviceSecure", deviceSecure);
+            result.put("encryptionStatus", encryptionStatus);
+            result.put("encryptionStatusCode", encryptionCode);
+            result.put("appVersion", packageInfo.versionName == null ? "NOT REPORTED" : packageInfo.versionName);
+            result.put("targetSdkVersion", context.getApplicationInfo().targetSdkVersion);
+            result.put("appDebuggable", debuggable);
+            result.put("playProtectStatus", "NOT EXPOSED TO THIS APP");
+            result.put("bootloaderLockStatus", "NOT EXPOSED TO THIS APP");
+            result.put("scope", "ANDROID OS SECURITY PATCH / KEYGUARD / STORAGE ENCRYPTION / BYTE PHANTOM APP METADATA");
+            result.put("systemChangesMade", false);
+            result.put("permissionsAdded", false);
+            result.put("networkRequestsMade", false);
+            call.resolve(result);
+        } catch (Exception exception) {
+            call.reject("Android security posture audit failed: " +
                 (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage()), exception);
         }
     }
