@@ -319,7 +319,12 @@ public class NetworkRadarPlugin extends Plugin {
             }
 
             DevicePolicyManager policy = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-            int encryptionCode = policy == null ? -1 : policy.getStorageEncryptionStatus();
+            int encryptionCode = -1;
+            try {
+                if (policy != null) encryptionCode = policy.getStorageEncryptionStatus();
+            } catch (SecurityException ignored) {
+                // Some Android builds restrict this signal to device administrators.
+            }
             String encryptionStatus;
             if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE) encryptionStatus = "ACTIVE";
             else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
