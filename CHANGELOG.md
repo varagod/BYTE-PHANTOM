@@ -1,5 +1,14 @@
 # BYTE PHANTOM — Changelog
 
+## v1.25.0 — DEVICE INVENTORY
+- Replaced the fictional DEVICE INFILTRATION scenario with DEVICE INVENTORY in the same catalogue position; the 12-card count, navigation labels, grouping and page layout remain unchanged.
+- Windows reads local computer manufacturer/model, operating-system name/version/build/architecture, processor model and core/thread counts, physical memory totals/availability, and fixed-disk total/free capacity using read-only CIM queries.
+- Android reads manufacturer/model/device name, Android release/API level, supported ABI, available processor-core count, ActivityManager memory, display resolution/density and the app-data volume capacity/free space.
+- Android reports only what the standard public app APIs expose; exact CPU model strings, global storage-volume inventory and some hardware properties may be unavailable.
+- No root, device-admin privilege, serial-number collection, new Android permission, remote device scan, network request or system-setting change is used.
+- Added the DEVICE INVENTORY native bridge to Windows Electron and Android Capacitor, plus a copyable JSON report.
+- Updated package, runtime and UI version metadata to v1.25.0. The catalogue now has nine live tools and three clearly labelled simulations.
+
 ## v1.24.0 — COMBINED VISUAL ENGINE + POWER & BATTERY INTELLIGENCE
 - Applied the combined logo-driven background study to the real application without replacing the existing intro or any production page content.
 - Preserved the current boot intro, logo, boot log, progress bar and skip action.
