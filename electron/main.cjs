@@ -162,7 +162,7 @@ $payload | ConvertTo-Json -Depth 4 -Compress`;
 
 async function collectDeviceInventory() {
   if (process.platform !== "win32") return { supported:false, platform:process.platform, reason:"Windows device inventory is only available in the Windows desktop build." };
-  const script = \`$ErrorActionPreference = 'Stop'
+  const script = `$ErrorActionPreference = 'Stop'
 $cs = Get-CimInstance Win32_ComputerSystem
 $os = Get-CimInstance Win32_OperatingSystem
 $cpu = @(Get-CimInstance Win32_Processor)
@@ -183,7 +183,7 @@ $first = $cpu | Select-Object -First 1
   display='Display details are not exposed by this inventory query'
   storage=@($disks); scope='LOCAL WINDOWS COMPUTER SYSTEM / PROCESSOR / OS / FIXED DISKS'
   systemChangesMade=$false; networkRequestsMade=$false; serialNumbersCollected=$false
-} | ConvertTo-Json -Depth 4 -Compress\`;
+} | ConvertTo-Json -Depth 4 -Compress`;
   const { stdout } = await execFileAsync("powershell.exe", [
     "-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",script
   ], { windowsHide:true, timeout:20000, maxBuffer:2*1024*1024, encoding:"utf8" });
