@@ -3222,6 +3222,7 @@
         terminalLine("credential - open the local cryptographic password generator");
         terminalLine("firewall   - inspect Windows Defender Firewall profiles and active rules");
         terminalLine("camera     - audit camera privacy permissions without opening a camera");
+        terminalLine("device     - inspect local hardware and OS metadata");
         terminalLine("whoami     - show the current fictional operator");
         terminalLine("date       - show this device's local date and time");
         terminalLine("profile    - open the fictional profile generator");
@@ -3256,6 +3257,10 @@
       case "camera":
         terminalLine("Auditing camera privacy consent without accessing camera hardware...", "info");
         openOperation("camera-privacy-audit");
+        break;
+      case "device":
+        terminalLine("Reading local hardware and operating-system metadata...", "info");
+        openOperation("device-inventory");
         break;
       case "whoami":
         terminalLine("OPERATOR: GHOST USER", "success");
