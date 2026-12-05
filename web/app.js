@@ -5,7 +5,7 @@
   const operations = [
     { id:"system-scan", name:"SYSTEM INTELLIGENCE", icon:"▦", tone:"cyan-card", category:"recon", description:"Read live Windows host details: OS, CPU, memory, disk capacity, and active IPv4 adapters. Read-only; no network probing or system changes.", target:"THIS WINDOWS HOST", live:true },
     { id:"network-radar", name:"NETWORK RADAR", icon:"◎", tone:"cyan-card", category:"recon", description:"Actively discover private IPv4 hosts on directly connected local subnets, enrich them with ARP/MAC data, and monitor changes live. No port scans or external targets.", target:"DIRECTLY CONNECTED PRIVATE IPV4 SUBNETS", live:true, liveType:"network" },
-    { id:"ip-trace", name:"IP TRACE", icon:"⌖", tone:"red-card", category:"recon", description:"Run a theatrical trace animation against a reserved documentation IP address. No lookup is performed.", target:"192.0.2.44 (DOCUMENTATION RANGE)", stages:["Reading sample address","Simulating route hops","Painting fictional map markers","Compiling demo trace"], result:["DESTINATION: 192.0.2.44 (RESERVED EXAMPLE)","ROUTE HOPS: 06 SIMULATED","GEOLOCATION: NOT REQUESTED","TRACE: FICTIONAL RESULT"] },
+    { id:"power-battery-intelligence", name:"POWER & BATTERY INTELLIGENCE", icon:"ϟ", tone:"amber-card", category:"data", description:"Read the current power state without changing settings. Windows: inspect battery presence, charge, runtime estimate, optional WMI battery-health estimate, active power plan and uptime. Android: inspect battery level, charge state, health, temperature, voltage and power-save mode. Read-only; no calibration or battery-control commands.", target:"LOCAL DEVICE POWER / BATTERY TELEMETRY", live:true, liveType:"power-battery-intelligence" },
     { id:"device-infiltration", name:"DEVICE INFILTRATION", icon:"▣", tone:"", category:"access", description:"Play a fictional device-access scenario using a generated device record. No real device is contacted.", target:"MOCK_DEVICE_DELTA", stages:["Loading fictional device record","Animating access-control sequence","Reviewing imaginary permissions","Closing sandbox session"], result:["DEVICE: MOCK-DELTA / OFFLINE SAMPLE","ACCESS LAYERS: 04 SIMULATED","PERMISSIONS: FICTIONAL ONLY","SCENARIO: COMPLETED LOCALLY"] },
     { id:"firewall-intelligence", name:"FIREWALL INTELLIGENCE", icon:"⬡", tone:"red-card", category:"access", description:"Windows: inspect active Windows Defender Firewall profiles, default actions, service status and enabled rule summaries. Android: reports that a global firewall rule inventory is not exposed to ordinary apps. Read-only; no rules are changed.", target:"WINDOWS DEFENDER FIREWALL / ACTIVE POLICY STORE", live:true, liveType:"firewall-intelligence" },
     { id:"credential-lab", name:"CREDENTIAL LAB", icon:"✳", tone:"cyan-card", category:"access", description:"Generate a high-entropy password locally with the device cryptographic random-number generator. Choose length and character groups, then copy only when requested. No account or network is contacted.", target:"LOCAL CRYPTOGRAPHIC PASSWORD GENERATOR", live:true, liveType:"credential-lab" },
@@ -255,6 +255,9 @@
 
   function showPage(page) {
     if (!pageTitles[page]) return;
+    if (window.bytePhantomBackground && typeof window.bytePhantomBackground.navigate === "function") {
+      window.bytePhantomBackground.navigate(page);
+    }
     pageIds.forEach(function (name) {
       const el = $("page-" + name);
       if (el) el.classList.toggle("active", name === page);
@@ -378,6 +381,7 @@
     const credentialLabOperation = operation.liveType === "credential-lab";
     const firewallIntelligenceOperation = operation.liveType === "firewall-intelligence";
     const cameraPrivacyOperation = operation.liveType === "camera-privacy-audit";
+    const powerBatteryOperation = operation.liveType === "power-battery-intelligence";
     ++liveScanSequence;
     networkRadarSessionToken = liveScanSequence;
     networkRadarKnownDevices = new Map();
@@ -397,14 +401,15 @@
         processIntelligenceOperation ? "LIVE PROCESS INTELLIGENCE" :
         credentialLabOperation ? "LIVE CREDENTIAL LAB / WEB CRYPTO" :
         firewallIntelligenceOperation ? "LIVE FIREWALL INTELLIGENCE / ACTIVE POLICY" :
-        cameraPrivacyOperation ? "LIVE CAMERA PRIVACY AUDIT / PERMISSION ONLY" : "LIVE WINDOWS INTELLIGENCE")
+        cameraPrivacyOperation ? "LIVE CAMERA PRIVACY AUDIT / PERMISSION ONLY" :
+        powerBatteryOperation ? "LIVE POWER & BATTERY INTELLIGENCE / READ-ONLY" : "LIVE WINDOWS INTELLIGENCE")
       : "SIMULATION MODULE";
     $("modalTargetLabel").textContent = liveOperation
-      ? (networkOperation ? "LOCAL NETWORK SCOPE" : fileIntegrityOperation ? "USER-SELECTED FILE" : processIntelligenceOperation ? "LOCAL PROCESS SCOPE" : credentialLabOperation ? "LOCAL SECURE RANDOM GENERATOR" : firewallIntelligenceOperation ? "OPERATING-SYSTEM FIREWALL" : cameraPrivacyOperation ? "CAMERA PRIVACY SETTINGS" : "HOST SCOPE")
+      ? (networkOperation ? "LOCAL NETWORK SCOPE" : fileIntegrityOperation ? "USER-SELECTED FILE" : processIntelligenceOperation ? "LOCAL PROCESS SCOPE" : credentialLabOperation ? "LOCAL SECURE RANDOM GENERATOR" : firewallIntelligenceOperation ? "OPERATING-SYSTEM FIREWALL" : cameraPrivacyOperation ? "CAMERA PRIVACY SETTINGS" : powerBatteryOperation ? "DEVICE POWER TELEMETRY" : "HOST SCOPE")
       : "SIMULATED TARGET";
     $("modalTarget").textContent = operation.target;
     $("modalTargetTag").textContent = liveOperation
-      ? (networkOperation ? "PRIVATE IPV4 / ACTIVE" : fileIntegrityOperation ? "USER CONSENT / READ ONLY" : processIntelligenceOperation ? "LOCAL / READ ONLY" : credentialLabOperation ? "DEVICE CSPRNG / LOCAL" : firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID API LIMITED" : "WINDOWS ACTIVE STORE") : cameraPrivacyOperation ? "NO CAMERA ACCESS" : "LOCAL / READ-ONLY")
+      ? (networkOperation ? "PRIVATE IPV4 / ACTIVE" : fileIntegrityOperation ? "USER CONSENT / READ ONLY" : processIntelligenceOperation ? "LOCAL / READ ONLY" : credentialLabOperation ? "DEVICE CSPRNG / LOCAL" : firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID API LIMITED" : "WINDOWS ACTIVE STORE") : cameraPrivacyOperation ? "NO CAMERA ACCESS" : powerBatteryOperation ? "LOCAL SENSORS / READ ONLY" : "LOCAL / READ-ONLY")
       : "DEMO / FICTIONAL";
     $("modalSafety").textContent = liveOperation
       ? (networkOperation ? "PRIVATE LAN ONLY · ICMP + ARP DISCOVERY · NO PORT SCANNING" :
@@ -413,6 +418,7 @@
         credentialLabOperation ? "WEB CRYPTO GETRANDOMVALUES · LOCAL ONLY · NO NETWORK · NO SECRET STORAGE" :
         firewallIntelligenceOperation ? (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android" ? "ANDROID DOES NOT EXPOSE GLOBAL FIREWALL RULES · NO INFERENCE" : "ACTIVE POLICY STORE · READ ONLY · NO RULE CHANGES · NO UAC") :
         cameraPrivacyOperation ? "PERMISSION AND CONSENT AUDIT ONLY · CAMERA NEVER OPENED · NO FRAMES · NO RECORDING" :
+        powerBatteryOperation ? "BATTERY / POWER METADATA ONLY · NO SETTINGS CHANGED · NO CALIBRATION · NO NETWORK" :
         "READ-ONLY INVENTORY · NO NETWORK PROBES · NO SYSTEM CHANGES")
       : "SIMULATED OUTPUT · NO REAL TARGET OR DEVICE ACCESS";
     $("cameraPrivacyOptions").hidden = !cameraPrivacyOperation;
@@ -886,6 +892,113 @@
     }
   }
 
+  function buildPowerBatteryReport(result) {
+    const lines = [
+      "╔══ BYTE PHANTOM / POWER & BATTERY INTELLIGENCE ══╗",
+      "PLATFORM       " + String(result.platform || "UNKNOWN"),
+      "COLLECTED      " + new Date(result.collectedAt || Date.now()).toLocaleString()
+    ];
+    let warning = false;
+    if (result.platform === "ANDROID") {
+      const level = Number.isFinite(Number(result.levelPercent)) ? Number(result.levelPercent) : null;
+      const health = String(result.health || "UNKNOWN");
+      const status = String(result.status || "UNKNOWN");
+      const plugged = String(result.pluggedSource || "NOT CONNECTED");
+      lines.push(
+        "DEVICE         " + String(result.deviceModel || "ANDROID DEVICE"),
+        "BATTERY        " + (result.present === false ? "NOT PRESENT" : level === null ? "LEVEL UNKNOWN" : level + "%"),
+        "CHARGE STATE  " + status,
+        "POWER SOURCE  " + plugged,
+        "BATTERY HEALTH " + health,
+        "TEMPERATURE   " + (result.temperatureCelsius == null ? "NOT REPORTED" : Number(result.temperatureCelsius).toFixed(1) + " °C"),
+        "VOLTAGE       " + (result.voltageMillivolts == null ? "NOT REPORTED" : result.voltageMillivolts + " mV"),
+        "CHARGE COUNTER " + (result.chargeCounterMilliampHours == null ? "NOT EXPOSED" : result.chargeCounterMilliampHours + " mAh"),
+        "CURRENT       " + (result.currentNowMilliamps == null ? "NOT EXPOSED" : result.currentNowMilliamps + " mA"),
+        "POWER SAVE    " + (result.powerSaveMode === true ? "ON" : result.powerSaveMode === false ? "OFF" : "UNKNOWN")
+      );
+      warning = (level !== null && level <= 20) || ["OVERHEAT","DEAD","FAILURE"].includes(health);
+      lines.push(
+        "",
+        "SCOPE          ANDROID BATTERY / POWER MANAGER",
+        "SYSTEM CHANGES NONE · NO BATTERY CONTROL REQUESTS",
+        "LIMITATION     BATTERY HEALTH PERCENTAGE IS NOT EXPOSED BY THIS API"
+      );
+    } else {
+      const batteries = Array.isArray(result.batteries) ? result.batteries : [];
+      lines.push(
+        "COMPUTER       " + String(result.computerName || "LOCAL HOST"),
+        "BATTERY COUNT  " + batteries.length,
+        "POWER PLAN     " + String(result.activePowerPlan || "NOT REPORTED"),
+        "SYSTEM UPTIME  " + (result.uptimeSeconds == null ? "NOT REPORTED" : Math.floor(result.uptimeSeconds / 3600) + " h " + Math.floor((result.uptimeSeconds % 3600) / 60) + " m")
+      );
+      if (!batteries.length) {
+        lines.push("", "BATTERY STATUS NO BATTERY DETECTED", "POWER SOURCE   AC / DESKTOP POWER OR UNREPORTED");
+      }
+      batteries.forEach((battery,index) => {
+        lines.push(
+          "",
+          "BATTERY " + String(index + 1) + " / " + String(battery.name || battery.deviceId || "SYSTEM BATTERY"),
+          "STATUS         " + String(battery.status || "UNKNOWN"),
+          "CHARGE         " + (battery.chargePercent == null ? "NOT REPORTED" : battery.chargePercent + "%"),
+          "EST. RUNTIME   " + (battery.estimatedRuntimeMinutes == null ? "NOT REPORTED" : battery.estimatedRuntimeMinutes + " min"),
+          "HEALTH EST.    " + (battery.healthPercent == null ? "NOT EXPOSED" : battery.healthPercent + "%"),
+          "DESIGN CAP.    " + (battery.designCapacityMWh == null ? "NOT EXPOSED" : battery.designCapacityMWh + " mWh"),
+          "FULL CHARGE    " + (battery.fullChargeCapacityMWh == null ? "NOT EXPOSED" : battery.fullChargeCapacityMWh + " mWh")
+        );
+        if (battery.chargePercent != null && battery.chargePercent <= 20) warning = true;
+        if (battery.healthPercent != null && battery.healthPercent < 70) warning = true;
+      });
+      lines.push(
+        "",
+        "SCOPE          WIN32_BATTERY + OPTIONAL ROOT/WMI CAPACITY DATA",
+        "SYSTEM CHANGES NONE · NO ELEVATION · NO CALIBRATION"
+      );
+    }
+    lines.push("╚══════════════════════════════════════════════════╝");
+    return {report:lines.join("\n"),warning};
+  }
+
+  async function runLivePowerBatteryIntelligence(operation) {
+    const bridge = getNetworkRadarBridge();
+    if (!bridge || typeof bridge.getPowerBatterySnapshot !== "function") {
+      showNativeModuleError(operation,"The native power and battery query is unavailable in this build. Install the latest Windows EXE or Android APK.");
+      return;
+    }
+    const runToken = -(++liveScanSequence);
+    operationTimer = runToken;
+    $("progressArea").hidden = false;
+    $("modalResult").hidden = true;
+    $("copyModuleReport").hidden = true;
+    $("runOperation").disabled = true;
+    $("runOperation").textContent = "READING POWER TELEMETRY...";
+    $("progressLabel").textContent = "READ-ONLY POWER SNAPSHOT";
+    $("progressPercent").textContent = "20%";
+    $("progressBar").style.width = "20%";
+    $("progressOutput").textContent = [
+      "╔══ BYTE PHANTOM / POWER & BATTERY INTELLIGENCE ══╗",
+      "[READ] Querying local battery and power metadata",
+      "[SAFE] No battery calibration or control command",
+      "[SAFE] No power profile or OS setting changes",
+      "[WAIT] Reading available system telemetry..."
+    ].join("\n");
+    try {
+      const result = await bridge.getPowerBatterySnapshot();
+      if (selectedOperation !== operation || !$("operationModal").classList.contains("open")) return;
+      if (!result || result.supported !== true) throw new Error(result && result.reason ? result.reason : "The operating system did not return a power snapshot.");
+      const formatted = buildPowerBatteryReport(result);
+      const payload = JSON.stringify({app:"BYTE PHANTOM",report:"POWER & BATTERY INTELLIGENCE",...result},null,2);
+      const summary = result.platform === "ANDROID"
+        ? "Android battery: " + String(result.levelPercent == null ? "unknown" : result.levelPercent + "%") + " / " + String(result.status || "UNKNOWN")
+        : "Windows battery devices: " + String((result.batteries || []).length) + " / " + String(result.activePowerPlan || "power plan unknown");
+      completeNativeModule(operation,formatted.report,payload,summary,formatted.warning);
+    } catch (error) {
+      showNativeModuleError(operation,error&&error.message?error.message:String(error));
+    } finally {
+      if(operationTimer===runToken)operationTimer=null;
+      if(selectedOperation===operation&&$("operationModal").classList.contains("open"))$("runOperation").disabled=false;
+    }
+  }
+
   function buildCameraPrivacyReport(result) {
     const policy = result.policy || {};
     const entries = Array.isArray(result.perAppEntries) ? result.perAppEntries : [];
@@ -1041,6 +1154,7 @@
       else if (operation.liveType === "credential-lab") runLiveCredentialLab(operation);
       else if (operation.liveType === "firewall-intelligence") runLiveFirewallIntelligence(operation);
       else if (operation.liveType === "camera-privacy-audit") runLiveCameraPrivacyAudit(operation);
+      else if (operation.liveType === "power-battery-intelligence") runLivePowerBatteryIntelligence(operation);
       else runLiveSystemScan(operation);
       return;
     }
@@ -2685,6 +2799,7 @@
         getFirewallSnapshot: () => desktop.getFirewallSnapshot(),
         getCameraPrivacySnapshot: () => desktop.getCameraPrivacySnapshot(),
         openCameraPrivacySettings: () => desktop.openCameraPrivacySettings(),
+        getPowerBatterySnapshot: () => desktop.getPowerBatterySnapshot(),
         pickAndHashFile: expectedSha256 => desktop.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         applyDnsResolver: settings => desktop.applyDnsResolver(settings || {}),
         restoreDnsResolver: options => desktop.restoreDnsResolver(options || {})
@@ -2725,6 +2840,7 @@
         getFirewallSnapshot: () => networkRadarAndroidPlugin.getFirewallSnapshot(),
         getCameraPrivacySnapshot: () => networkRadarAndroidPlugin.getCameraPrivacySnapshot(),
         openCameraPrivacySettings: () => networkRadarAndroidPlugin.openCameraPrivacySettings(),
+        getPowerBatterySnapshot: () => networkRadarAndroidPlugin.getPowerBatterySnapshot(),
         pickAndHashFile: expectedSha256 => networkRadarAndroidPlugin.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         openDnsSettings: () => networkRadarAndroidPlugin.openDnsSettings()
       };

@@ -6,6 +6,8 @@ import android.app.AppOpsManager;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.BatteryManager;
+import android.os.PowerManager;
 import android.app.ActivityManager;
 import android.database.Cursor;
 import android.net.Uri;
@@ -159,6 +161,96 @@ public class NetworkRadarPlugin extends Plugin {
                 }
             }
         });
+    }
+
+    @PluginMethod
+    public void getPowerBatterySnapshot(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent battery = context.registerReceiver(
+                null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            );
+            if (battery == null) {
+                call.reject("Android did not provide the sticky battery status intent.");
+                return;
+            }
+
+            int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            int levelPercent = -1;
+            if (level >= 0 && scale > 0) {
+                levelPercent = Math.max(0, Math.min(100, Math.round((level * 100f) / scale)));
+            }
+
+            int statusValue = battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            String status;
+            if (statusValue == BatteryManager.BATTERY_STATUS_CHARGING) status = "CHARGING";
+            else if (statusValue == BatteryManager.BATTERY_STATUS_DISCHARGING) status = "DISCHARGING";
+            else if (statusValue == BatteryManager.BATTERY_STATUS_FULL) status = "FULL";
+            else if (statusValue == BatteryManager.BATTERY_STATUS_NOT_CHARGING) status = "NOT CHARGING";
+            else status = "UNKNOWN";
+
+            int healthValue = battery.getIntExtra(BatteryManager.EXTRA_HEALTH, -1);
+            String health;
+            if (healthValue == BatteryManager.BATTERY_HEALTH_GOOD) health = "GOOD";
+            else if (healthValue == BatteryManager.BATTERY_HEALTH_OVERHEAT) health = "OVERHEAT";
+            else if (healthValue == BatteryManager.BATTERY_HEALTH_DEAD) health = "DEAD";
+            else if (healthValue == BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE) health = "OVER VOLTAGE";
+            else if (healthValue == BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE) health = "FAILURE";
+            else if (healthValue == BatteryManager.BATTERY_HEALTH_COLD) health = "COLD";
+            else health = "UNKNOWN";
+
+            int pluggedValue = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            String plugged;
+            if (pluggedValue == BatteryManager.BATTERY_PLUGGED_AC) plugged = "AC";
+            else if (pluggedValue == BatteryManager.BATTERY_PLUGGED_USB) plugged = "USB";
+            else if (pluggedValue == BatteryManager.BATTERY_PLUGGED_WIRELESS) plugged = "WIRELESS";
+            else plugged = "NOT CONNECTED / UNKNOWN";
+
+            int temperatureRaw = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+            int voltage = battery.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
+            String technology = battery.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
+            boolean present = battery.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true);
+
+            BatteryManager manager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+            Integer chargeCounter = null;
+            Integer currentNow = null;
+            if (manager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                int rawCharge = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                int rawCurrent = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                if (rawCharge != Integer.MIN_VALUE && rawCharge >= 0) chargeCounter = rawCharge / 1000;
+                if (rawCurrent != Integer.MIN_VALUE) currentNow = rawCurrent / 1000;
+            }
+
+            PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            Boolean powerSave = powerManager == null ? null : powerManager.isPowerSaveMode();
+
+            JSObject result = new JSObject();
+            result.put("supported", true);
+            result.put("platform", "ANDROID");
+            result.put("status", status);
+            result.put("collectedAt", java.time.Instant.now().toString());
+            result.put("deviceModel", Build.MANUFACTURER + " " + Build.MODEL);
+            result.put("present", present);
+            if (levelPercent >= 0) result.put("levelPercent", levelPercent);
+            result.put("health", health);
+            result.put("pluggedSource", plugged);
+            if (temperatureRaw != Integer.MIN_VALUE) result.put("temperatureCelsius", temperatureRaw / 10.0);
+            if (voltage > 0) result.put("voltageMillivolts", voltage);
+            if (chargeCounter != null) result.put("chargeCounterMilliampHours", chargeCounter);
+            if (currentNow != null) result.put("currentNowMilliamps", currentNow);
+            if (technology != null) result.put("technology", technology);
+            if (powerSave != null) result.put("powerSaveMode", powerSave);
+            result.put("batteryHealthPercent", JSObject.NULL);
+            result.put("scope", "ANDROID BATTERY STATUS / BATTERY MANAGER / POWER MANAGER");
+            result.put("systemChangesMade", false);
+            result.put("permissionsAdded", false);
+            result.put("networkRequestsMade", false);
+            call.resolve(result);
+        } catch (Exception exception) {
+            call.reject("Android power and battery query failed: " +
+                (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage()), exception);
+        }
     }
 
     @PluginMethod

@@ -160,6 +160,91 @@ $payload | ConvertTo-Json -Depth 4 -Compress`;
   };
 }
 
+async function collectPowerBatterySnapshot() {
+  if (process.platform !== "win32") {
+    return { supported:false, platform:process.platform, reason:"The Power & Battery snapshot is implemented for Windows desktop and Android app builds." };
+  }
+  const script = `$ErrorActionPreference = 'Stop'
+$devices = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue)
+$rows = @(foreach ($battery in $devices) {
+  $status = switch ([int]$battery.BatteryStatus) {
+    1 { 'DISCHARGING' }
+    2 { 'AC / CONNECTED' }
+    3 { 'FULLY CHARGED' }
+    4 { 'LOW' }
+    5 { 'CRITICAL' }
+    6 { 'CHARGING' }
+    7 { 'CHARGING / HIGH' }
+    8 { 'CHARGING / LOW' }
+    9 { 'CHARGING / CRITICAL' }
+    10 { 'UNDEFINED' }
+    11 { 'PARTIALLY CHARGED' }
+    default { 'UNKNOWN' }
+  }
+  $design = $null
+  $full = $null
+  $health = $null
+  try {
+    $staticData = @(Get-CimInstance -Namespace root/WMI -ClassName BatteryStaticData -ErrorAction Stop)
+    $match = $staticData | Where-Object { $_.InstanceName -like ('*' + [string]$battery.DeviceID + '*') } | Select-Object -First 1
+    if ($null -eq $match) { $match = $staticData | Select-Object -First 1 }
+    if ($null -ne $match -and [double]$match.DesignedCapacity -gt 0) { $design = [long]$match.DesignedCapacity }
+  } catch {}
+  try {
+    $fullData = @(Get-CimInstance -Namespace root/WMI -ClassName BatteryFullChargedCapacity -ErrorAction Stop)
+    $matchFull = $fullData | Where-Object { $_.InstanceName -like ('*' + [string]$battery.DeviceID + '*') } | Select-Object -First 1
+    if ($null -eq $matchFull) { $matchFull = $fullData | Select-Object -First 1 }
+    if ($null -ne $matchFull -and [double]$matchFull.FullChargedCapacity -gt 0) { $full = [long]$matchFull.FullChargedCapacity }
+  } catch {}
+  if ($null -ne $design -and $design -gt 0 -and $null -ne $full -and $full -gt 0) {
+    $health = [Math]::Round(($full / $design) * 100, 1)
+  }
+  $runtime = $null
+  if ($null -ne $battery.EstimatedRunTime -and [long]$battery.EstimatedRunTime -lt 71582788) {
+    $runtime = [long]$battery.EstimatedRunTime
+  }
+  [pscustomobject]@{
+    name = [string]$battery.Name
+    deviceId = [string]$battery.DeviceID
+    status = $status
+    chargePercent = if ($null -ne $battery.EstimatedChargeRemaining) { [int]$battery.EstimatedChargeRemaining } else { $null }
+    estimatedRuntimeMinutes = $runtime
+    designCapacityMWh = $design
+    fullChargeCapacityMWh = $full
+    healthPercent = $health
+    chemistry = [string]$battery.Chemistry
+  }
+})
+$os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
+$uptime = $null
+if ($null -ne $os -and $null -ne $os.LastBootUpTime) { $uptime = [Math]::Max(0, [long]((Get-Date) - $os.LastBootUpTime).TotalSeconds) }
+$plan = 'NOT REPORTED'
+try { $plan = (powercfg.exe /GETACTIVESCHEME 2>$null | Out-String).Trim(); if (-not $plan) { $plan = 'NOT REPORTED' } } catch {}
+$payload = [pscustomobject]@{
+  supported = $true
+  platform = 'WINDOWS'
+  status = if ($rows.Count -gt 0) { 'BATTERY_AVAILABLE' } else { 'NO_BATTERY_DETECTED' }
+  collectedAt = (Get-Date).ToUniversalTime().ToString('o')
+  computerName = $env:COMPUTERNAME
+  activePowerPlan = $plan
+  uptimeSeconds = $uptime
+  batteryCount = $rows.Count
+  batteries = @($rows)
+  systemChangesMade = $false
+  elevationRequested = $false
+  networkRequestsMade = $false
+}
+$payload | ConvertTo-Json -Depth 5 -Compress`;
+  const { stdout } = await execFileAsync("powershell.exe", [
+    "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script
+  ], { windowsHide:true, timeout:25000, maxBuffer:2*1024*1024, encoding:"utf8" });
+  const result = JSON.parse(String(stdout || "{}").trim());
+  if (!result || result.supported !== true || !Array.isArray(result.batteries)) {
+    throw new Error("Windows returned an incomplete power and battery snapshot.");
+  }
+  return result;
+}
+
 async function collectCameraPrivacySnapshot() {
   if (process.platform !== "win32") {
     return { supported: false, platform: process.platform, status: "NOT_AVAILABLE", reason: "Windows camera privacy registry inspection is only available in the Windows desktop build." };
@@ -1393,6 +1478,15 @@ ipcMain.handle("byte-phantom:firewall-snapshot", async (event) => {
     throw new Error("Firewall intelligence is only available to the local BYTE PHANTOM desktop window.");
   }
   return collectFirewallSnapshot();
+});
+
+ipcMain.handle("byte-phantom:power-battery-snapshot", async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const senderUrl = event.senderFrame && event.senderFrame.url;
+  if (!win || typeof senderUrl !== "string" || !senderUrl.startsWith("file://")) {
+    throw new Error("Power and battery intelligence is only available to the local BYTE PHANTOM desktop window.");
+  }
+  return collectPowerBatterySnapshot();
 });
 
 ipcMain.handle("byte-phantom:camera-privacy-snapshot", async (event) => {
