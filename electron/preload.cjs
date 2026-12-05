@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("bytePhantomDesktop", Object.freeze({
   getFirewallSnapshot: () => ipcRenderer.invoke("byte-phantom:firewall-snapshot"),
   getCameraPrivacySnapshot: () => ipcRenderer.invoke("byte-phantom:camera-privacy-snapshot"),
   getPowerBatterySnapshot: () => ipcRenderer.invoke("byte-phantom:power-battery-snapshot"),
+  getDeviceInventory: () => ipcRenderer.invoke("byte-phantom:device-inventory"),
   openCameraPrivacySettings: () => ipcRenderer.invoke("byte-phantom:camera-privacy-settings"),
   pickAndHashFile: (settings) => ipcRenderer.invoke("byte-phantom:file-integrity", settings || {}),
   getNetworkRadar: (options) => ipcRenderer.invoke("byte-phantom:network-radar", options || {}),
