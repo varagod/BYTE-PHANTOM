@@ -6,7 +6,7 @@
     { id:"system-scan", name:"SYSTEM INTELLIGENCE", icon:"▦", tone:"cyan-card", category:"recon", description:"Read live Windows host details: OS, CPU, memory, disk capacity, and active IPv4 adapters. Read-only; no network probing or system changes.", target:"THIS WINDOWS HOST", live:true },
     { id:"network-radar", name:"NETWORK RADAR", icon:"◎", tone:"cyan-card", category:"recon", description:"Actively discover private IPv4 hosts on directly connected local subnets, enrich them with ARP/MAC data, and monitor changes live. No port scans or external targets.", target:"DIRECTLY CONNECTED PRIVATE IPV4 SUBNETS", live:true, liveType:"network" },
     { id:"power-battery-intelligence", name:"POWER & BATTERY INTELLIGENCE", icon:"ϟ", tone:"amber-card", category:"data", description:"Read the current power state without changing settings. Windows: inspect battery presence, charge, runtime estimate, optional WMI battery-health estimate, active power plan and uptime. Android: inspect battery level, charge state, health, temperature, voltage and power-save mode. Read-only; no calibration or battery-control commands.", target:"LOCAL DEVICE POWER / BATTERY TELEMETRY", live:true, liveType:"power-battery-intelligence" },
-    { id:"device-infiltration", name:"DEVICE INFILTRATION", icon:"▣", tone:"", category:"access", description:"Play a fictional device-access scenario using a generated device record. No real device is contacted.", target:"MOCK_DEVICE_DELTA", stages:["Loading fictional device record","Animating access-control sequence","Reviewing imaginary permissions","Closing sandbox session"], result:["DEVICE: MOCK-DELTA / OFFLINE SAMPLE","ACCESS LAYERS: 04 SIMULATED","PERMISSIONS: FICTIONAL ONLY","SCENARIO: COMPLETED LOCALLY"] },
+    { id:"device-inventory", name:"DEVICE INVENTORY", icon:"▣", tone:"cyan-card", category:"access", description:"Read a local hardware profile: processor, architecture, memory, storage, operating-system build and display characteristics. Windows and Android native snapshots; read-only, no root and no system changes.", target:"THIS DEVICE / LOCAL HARDWARE PROFILE", live:true, liveType:"device-inventory" },
     { id:"firewall-intelligence", name:"FIREWALL INTELLIGENCE", icon:"⬡", tone:"red-card", category:"access", description:"Windows: inspect active Windows Defender Firewall profiles, default actions, service status and enabled rule summaries. Android: reports that a global firewall rule inventory is not exposed to ordinary apps. Read-only; no rules are changed.", target:"WINDOWS DEFENDER FIREWALL / ACTIVE POLICY STORE", live:true, liveType:"firewall-intelligence" },
     { id:"credential-lab", name:"CREDENTIAL LAB", icon:"✳", tone:"cyan-card", category:"access", description:"Generate a high-entropy password locally with the device cryptographic random-number generator. Choose length and character groups, then copy only when requested. No account or network is contacted.", target:"LOCAL CRYPTOGRAPHIC PASSWORD GENERATOR", live:true, liveType:"credential-lab" },
     { id:"camera-privacy-audit", name:"CAMERA PRIVACY AUDIT", icon:"◉", tone:"cyan-card", category:"access", description:"Windows: inspect camera consent, applicable device policy and recorded per-app access entries. Android: inspect only BYTE PHANTOM camera permission and AppOps state. No camera is opened and no images are captured.", target:"OPERATING-SYSTEM CAMERA PRIVACY CONTROLS", live:true, liveType:"camera-privacy-audit" },
@@ -999,6 +999,61 @@
     }
   }
 
+  function formatBytes(value) {
+    const bytes = Number(value);
+    if (!Number.isFinite(bytes) || bytes < 0) return "NOT REPORTED";
+    if (bytes === 0) return "0 B";
+    const units = ["B","KB","MB","GB","TB"];
+    const power = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+    return (bytes / Math.pow(1024,power)).toFixed(power >= 3 ? 2 : 1) + " " + units[power];
+  }
+
+  function buildDeviceInventoryReport(result) {
+    const lines = [
+      "╔══ BYTE PHANTOM / DEVICE INVENTORY ═════════════╗",
+      "PLATFORM       " + String(result.platform || "UNKNOWN"),
+      "DEVICE         " + String(result.deviceName || result.model || result.computerName || "LOCAL DEVICE"),
+      "MANUFACTURER   " + String(result.manufacturer || "NOT REPORTED"),
+      "MODEL          " + String(result.model || "NOT REPORTED"),
+      "OS             " + String(result.osName || "NOT REPORTED"),
+      "OS VERSION     " + String(result.osVersion || "NOT REPORTED"),
+      "ARCHITECTURE   " + String(result.architecture || "NOT REPORTED"),
+      "CPU            " + String(result.cpuName || "NOT REPORTED"),
+      "CPU CORES      " + String(result.cpuCores == null ? "NOT REPORTED" : result.cpuCores),
+      "LOGICAL CPU    " + String(result.logicalProcessors == null ? "NOT REPORTED" : result.logicalProcessors),
+      "RAM TOTAL      " + (result.memoryTotalBytes == null ? "NOT EXPOSED" : formatBytes(result.memoryTotalBytes)),
+      "RAM AVAILABLE  " + (result.memoryAvailableBytes == null ? "NOT EXPOSED" : formatBytes(result.memoryAvailableBytes)),
+      "DISPLAY        " + String(result.display || "NOT REPORTED"),
+      "COLLECTED      " + new Date(result.collectedAt || Date.now()).toLocaleString(),
+      ""
+    ];
+    const disks = Array.isArray(result.storage) ? result.storage : [];
+    lines.push("STORAGE VOLUMES " + disks.length);
+    disks.forEach((disk,index) => lines.push("[" + (index + 1) + "] " + String(disk.name || disk.mount || "LOCAL STORAGE"), "    TOTAL " + (disk.totalBytes == null ? "NOT EXPOSED" : formatBytes(disk.totalBytes)) + " · FREE " + (disk.freeBytes == null ? "NOT EXPOSED" : formatBytes(disk.freeBytes))));
+    lines.push("", "SCOPE          LOCAL DEVICE METADATA ONLY", "SYSTEM CHANGES NONE · ROOT NOT REQUIRED", "NETWORK        NO REQUESTS · NO REMOTE DEVICE SCAN", "SERIAL NUMBERS NOT COLLECTED", "╚═══════════════════════════════════════════════╝");
+    return lines.join("\n");
+  }
+
+  async function runLiveDeviceInventory(operation) {
+    const bridge = getNetworkRadarBridge();
+    if (!bridge || typeof bridge.getDeviceInventory !== "function") { showNativeModuleError(operation,"The native device inventory is unavailable in this build. Install the latest Windows EXE or Android APK."); return; }
+    const runToken = -(++liveScanSequence); operationTimer = runToken;
+    $("progressArea").hidden = false; $("modalResult").hidden = true; $("copyModuleReport").hidden = true;
+    $("runOperation").disabled = true; $("runOperation").textContent = "READING DEVICE PROFILE...";
+    $("progressLabel").textContent = "LOCAL READ-ONLY HARDWARE SNAPSHOT"; $("progressPercent").textContent = "20%"; $("progressBar").style.width = "20%";
+    $("progressOutput").textContent = ["╔══ BYTE PHANTOM / DEVICE INVENTORY ═════════════╗","[READ] Querying local hardware and OS metadata","[SAFE] No root, elevation or device-control requests","[SAFE] No serial numbers or remote devices queried","[WAIT] Collecting available system information..."].join("\n");
+    try {
+      const result = await bridge.getDeviceInventory();
+      if (selectedOperation !== operation || !$("operationModal").classList.contains("open")) return;
+      if (!result || result.supported !== true) throw new Error(result && result.reason ? result.reason : "The operating system returned an incomplete device profile.");
+      const report = buildDeviceInventoryReport(result);
+      const payload = JSON.stringify({app:"BYTE PHANTOM",report:"DEVICE INVENTORY",...result},null,2);
+      const summary = String(result.model || result.deviceName || result.computerName || "Local device") + " · " + String(result.cpuName || result.architecture || "hardware profile read");
+      completeNativeModule(operation,report,payload,summary,false);
+    } catch (error) { showNativeModuleError(operation,error && error.message ? error.message : String(error)); }
+    finally { if (operationTimer === runToken) operationTimer = null; if (selectedOperation === operation && $("operationModal").classList.contains("open")) $("runOperation").disabled = false; }
+  }
+
   function buildCameraPrivacyReport(result) {
     const policy = result.policy || {};
     const entries = Array.isArray(result.perAppEntries) ? result.perAppEntries : [];
@@ -1155,6 +1210,7 @@
       else if (operation.liveType === "firewall-intelligence") runLiveFirewallIntelligence(operation);
       else if (operation.liveType === "camera-privacy-audit") runLiveCameraPrivacyAudit(operation);
       else if (operation.liveType === "power-battery-intelligence") runLivePowerBatteryIntelligence(operation);
+      else if (operation.liveType === "device-inventory") runLiveDeviceInventory(operation);
       else runLiveSystemScan(operation);
       return;
     }
@@ -2800,6 +2856,7 @@
         getCameraPrivacySnapshot: () => desktop.getCameraPrivacySnapshot(),
         openCameraPrivacySettings: () => desktop.openCameraPrivacySettings(),
         getPowerBatterySnapshot: () => desktop.getPowerBatterySnapshot(),
+        getDeviceInventory: () => desktop.getDeviceInventory(),
         pickAndHashFile: expectedSha256 => desktop.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         applyDnsResolver: settings => desktop.applyDnsResolver(settings || {}),
         restoreDnsResolver: options => desktop.restoreDnsResolver(options || {})
@@ -2841,6 +2898,7 @@
         getCameraPrivacySnapshot: () => networkRadarAndroidPlugin.getCameraPrivacySnapshot(),
         openCameraPrivacySettings: () => networkRadarAndroidPlugin.openCameraPrivacySettings(),
         getPowerBatterySnapshot: () => networkRadarAndroidPlugin.getPowerBatterySnapshot(),
+        getDeviceInventory: () => networkRadarAndroidPlugin.getDeviceInventory(),
         pickAndHashFile: expectedSha256 => networkRadarAndroidPlugin.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         openDnsSettings: () => networkRadarAndroidPlugin.openDnsSettings()
       };
