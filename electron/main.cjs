@@ -192,6 +192,71 @@ $first = $cpu | Select-Object -First 1
   return result;
 }
 
+
+async function collectSecurityPostureSnapshot() {
+  if (process.platform !== "win32") {
+    return { supported:false, platform:process.platform, reason:"Windows security posture inspection is only available in the Windows desktop build." };
+  }
+  const script = \`$ErrorActionPreference = 'Stop'
+$defender = [ordered]@{ available=$false; antivirusEnabled=$null; antispywareEnabled=$null; realTimeProtectionEnabled=$null; signatureAgeDays=$null; signatureLastUpdated=$null; error=$null }
+try {
+  $mp = Get-MpComputerStatus -ErrorAction Stop
+  $defender.available = $true
+  $defender.antivirusEnabled = [bool]$mp.AntivirusEnabled
+  $defender.antispywareEnabled = [bool]$mp.AntispywareEnabled
+  $defender.realTimeProtectionEnabled = [bool]$mp.RealTimeProtectionEnabled
+  if ($mp.AntivirusSignatureLastUpdated) {
+    $defender.signatureLastUpdated = ([datetime]$mp.AntivirusSignatureLastUpdated).ToUniversalTime().ToString('o')
+    $defender.signatureAgeDays = [math]::Max(0, [int]((Get-Date) - [datetime]$mp.AntivirusSignatureLastUpdated).TotalDays)
+  }
+} catch { $defender.error = $_.Exception.Message }
+$secureBoot = [ordered]@{ enabled=$null; status='NOT_AVAILABLE' }
+try {
+  $secureBoot.enabled = [bool](Confirm-SecureBootUEFI -ErrorAction Stop)
+  $secureBoot.status = if ($secureBoot.enabled) { 'ENABLED' } else { 'DISABLED' }
+} catch { $secureBoot.status = 'NOT_AVAILABLE_OR_UNSUPPORTED' }
+$bitlocker = @()
+try {
+  $bitlocker = @(Get-BitLockerVolume -ErrorAction Stop | Select-Object -First 16 | ForEach-Object {
+    [pscustomobject]@{
+      mountPoint=[string]$_.MountPoint
+      volumeStatus=[string]$_.VolumeStatus
+      protectionStatus=[string]$_.ProtectionStatus
+      encryptionPercentage=if ($null -ne $_.EncryptionPercentage) { [int]$_.EncryptionPercentage } else { $null }
+      encryptionMethod=[string]$_.EncryptionMethod
+    }
+  })
+} catch { $bitlocker = @() }
+$uac = [ordered]@{ enabled=$null; promptBehavior='NOT_REPORTED' }
+try {
+  $uacKey = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -ErrorAction Stop
+  if ($null -ne $uacKey.EnableLUA) { $uac.enabled = ([int]$uacKey.EnableLUA -ne 0) }
+  if ($null -ne $uacKey.ConsentPromptBehaviorAdmin) { $uac.promptBehavior = [string]$uacKey.ConsentPromptBehaviorAdmin }
+} catch {}
+$latestUpdate = $null
+try {
+  $hotfix = Get-HotFix -ErrorAction Stop | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
+  if ($hotfix) {
+    $latestUpdate = [pscustomobject]@{ hotFixId=[string]$hotfix.HotFixID; description=[string]$hotfix.Description; installedOn=([datetime]$hotfix.InstalledOn).ToString('yyyy-MM-dd') }
+  }
+} catch {}
+[pscustomobject]@{
+  supported=$true; platform='WINDOWS'; collectedAt=(Get-Date).ToUniversalTime().ToString('o')
+  computerName=[string]$env:COMPUTERNAME; defender=$defender; secureBoot=$secureBoot
+  bitlockerVolumes=@($bitlocker); uac=$uac; latestUpdate=$latestUpdate
+  scope='LOCAL WINDOWS DEFENDER / SECURE BOOT / BITLOCKER / UAC / HOTFIX METADATA'
+  systemChangesMade=$false; privilegeEscalationRequested=$false; networkRequestsMade=$false
+} | ConvertTo-Json -Depth 6 -Compress\`;
+  const { stdout } = await execFileAsync("powershell.exe", [
+    "-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",script
+  ], { windowsHide:true, timeout:30000, maxBuffer:2*1024*1024, encoding:"utf8" });
+  const result = JSON.parse(String(stdout || "{}").trim());
+  if (!result || result.supported !== true || !result.defender || !result.uac) {
+    throw new Error("Windows returned an incomplete security posture snapshot.");
+  }
+  return result;
+}
+
 async function collectPowerBatterySnapshot() {
   if (process.platform !== "win32") {
     return { supported:false, platform:process.platform, reason:"The Power & Battery snapshot is implemented for Windows desktop and Android app builds." };
@@ -1510,6 +1575,15 @@ ipcMain.handle("byte-phantom:firewall-snapshot", async (event) => {
     throw new Error("Firewall intelligence is only available to the local BYTE PHANTOM desktop window.");
   }
   return collectFirewallSnapshot();
+});
+
+ipcMain.handle("byte-phantom:security-posture", async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const senderUrl = event.senderFrame && event.senderFrame.url;
+  if (!win || typeof senderUrl !== "string" || !senderUrl.startsWith("file://")) {
+    throw new Error("Security posture audit is only available to the local BYTE PHANTOM desktop window.");
+  }
+  return collectSecurityPostureSnapshot();
 });
 
 ipcMain.handle("byte-phantom:device-inventory", async (event) => {
