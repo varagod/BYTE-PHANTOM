@@ -1,4 +1,4 @@
-# BYTE PHANTOM v1.24.0
+# BYTE PHANTOM v1.25.0
 
 **DIGITAL GHOST · CYBERSECURITY & NETWORK INTELLIGENCE**
 
@@ -138,7 +138,7 @@ No location, nearby Wi-Fi, camera, or SSID permission is requested. The preparat
 
 ## Module status
 
-The live modules are SYSTEM INTELLIGENCE (Windows) and NETWORK RADAR (Windows + Android). The other ten operation cards remain marked SIMULATION until implemented and tested:
+The live modules include SYSTEM INTELLIGENCE, NETWORK RADAR, DEVICE INVENTORY, POWER & BATTERY INTELLIGENCE, FILE INTEGRITY, PROCESS INTELLIGENCE, CREDENTIAL LAB, FIREWALL INTELLIGENCE and CAMERA PRIVACY AUDIT. Three remaining operation cards are clearly labelled simulations.
 - IP TRACE
 - DEVICE INFILTRATION
 - FIREWALL BREACH
@@ -173,7 +173,7 @@ npm run desktop:build
 
 Portable x64 executable:
 
-**BYTE-PHANTOM-v1.17.0-Windows-x64.exe**
+**BYTE-PHANTOM-v1.25.0-Windows-x64.exe**
 
 The GitHub Actions workflow uploads a version-named artifact. The EXE is portable and does not require a separate installer. It is not code-signed, so Windows SmartScreen may show an unverified publisher warning.
 
@@ -192,7 +192,7 @@ cd android
 
 CI artifact:
 
-**BYTE-PHANTOM-v1.17.0-Android-debug.apk**
+**BYTE-PHANTOM-v1.25.0-Android-debug.apk**
 
 This is a debug APK for testing, not a Play Store release.
 
