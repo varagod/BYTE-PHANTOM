@@ -332,7 +332,8 @@ public class NetworkRadarPlugin extends Plugin {
             else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE) encryptionStatus = "INACTIVE";
             else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) encryptionStatus = "UNSUPPORTED";
             else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING) encryptionStatus = "ACTIVATING";
-            else if (encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_DEFAULT) encryptionStatus = "DEFAULT / NOT REPORTED";
+            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                encryptionCode == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY) encryptionStatus = "ACTIVE / DEFAULT KEY";
             else encryptionStatus = "NOT AVAILABLE";
 
             boolean debuggable = (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
