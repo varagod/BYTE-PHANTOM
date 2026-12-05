@@ -1,8 +1,8 @@
 {
   "name": "byte-phantom",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "private": true,
-  "description": "BYTE PHANTOM — local-first Cybersecurity & Network Intelligence workstation with read-only power and battery intelligence, camera privacy audit, Windows firewall inspection, and local network diagnostics.",
+  "description": "BYTE PHANTOM — local-first Cybersecurity & Network Intelligence workstation with device inventory, power and battery intelligence, camera privacy audit, Windows firewall inspection, and local network diagnostics.",
   "scripts": {
     "start": "npx serve web",
     "android:add": "npx cap add android",
