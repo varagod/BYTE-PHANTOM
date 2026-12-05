@@ -160,6 +160,38 @@ $payload | ConvertTo-Json -Depth 4 -Compress`;
   };
 }
 
+async function collectDeviceInventory() {
+  if (process.platform !== "win32") return { supported:false, platform:process.platform, reason:"Windows device inventory is only available in the Windows desktop build." };
+  const script = \`$ErrorActionPreference = 'Stop'
+$cs = Get-CimInstance Win32_ComputerSystem
+$os = Get-CimInstance Win32_OperatingSystem
+$cpu = @(Get-CimInstance Win32_Processor)
+$disks = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+  [pscustomobject]@{ name=[string]$_.DeviceID; totalBytes=if ($null -ne $_.Size) { [long]$_.Size } else { $null }; freeBytes=if ($null -ne $_.FreeSpace) { [long]$_.FreeSpace } else { $null } }
+})
+$memoryTotal = if ($null -ne $cs.TotalPhysicalMemory) { [long]$cs.TotalPhysicalMemory } else { $null }
+$memoryFree = if ($null -ne $os.FreePhysicalMemory) { [long]$os.FreePhysicalMemory * 1024 } else { $null }
+$first = $cpu | Select-Object -First 1
+[pscustomobject]@{
+  supported=$true; platform='WINDOWS'; collectedAt=(Get-Date).ToUniversalTime().ToString('o')
+  computerName=[string]$env:COMPUTERNAME; deviceName=[string]$cs.Name; manufacturer=[string]$cs.Manufacturer
+  model=[string]$cs.Model; osName=[string]$os.Caption; osVersion=([string]$os.Version + ' (Build ' + [string]$os.BuildNumber + ')')
+  architecture=[string]$os.OSArchitecture; cpuName=if ($null -ne $first) { [string]$first.Name.Trim() } else { 'NOT REPORTED' }
+  cpuCores=if ($cpu.Count -gt 0) { [int](($cpu | Measure-Object -Property NumberOfCores -Sum).Sum) } else { $null }
+  logicalProcessors=if ($cpu.Count -gt 0) { [int](($cpu | Measure-Object -Property NumberOfLogicalProcessors -Sum).Sum) } else { $null }
+  memoryTotalBytes=$memoryTotal; memoryAvailableBytes=$memoryFree
+  display='Display details are not exposed by this inventory query'
+  storage=@($disks); scope='LOCAL WINDOWS COMPUTER SYSTEM / PROCESSOR / OS / FIXED DISKS'
+  systemChangesMade=$false; networkRequestsMade=$false; serialNumbersCollected=$false
+} | ConvertTo-Json -Depth 4 -Compress\`;
+  const { stdout } = await execFileAsync("powershell.exe", [
+    "-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",script
+  ], { windowsHide:true, timeout:20000, maxBuffer:2*1024*1024, encoding:"utf8" });
+  const result = JSON.parse(String(stdout || "{}").trim());
+  if (!result || result.supported !== true || !Array.isArray(result.storage)) throw new Error("Windows returned an incomplete device inventory.");
+  return result;
+}
+
 async function collectPowerBatterySnapshot() {
   if (process.platform !== "win32") {
     return { supported:false, platform:process.platform, reason:"The Power & Battery snapshot is implemented for Windows desktop and Android app builds." };
@@ -1478,6 +1510,15 @@ ipcMain.handle("byte-phantom:firewall-snapshot", async (event) => {
     throw new Error("Firewall intelligence is only available to the local BYTE PHANTOM desktop window.");
   }
   return collectFirewallSnapshot();
+});
+
+ipcMain.handle("byte-phantom:device-inventory", async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const senderUrl = event.senderFrame && event.senderFrame.url;
+  if (!win || typeof senderUrl !== "string" || !senderUrl.startsWith("file://")) {
+    throw new Error("Device inventory is only available to the local BYTE PHANTOM desktop window.");
+  }
+  return collectDeviceInventory();
 });
 
 ipcMain.handle("byte-phantom:power-battery-snapshot", async (event) => {
