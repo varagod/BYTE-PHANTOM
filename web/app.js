@@ -999,14 +999,7 @@
     }
   }
 
-  function formatBytes(value) {
-    const bytes = Number(value);
-    if (!Number.isFinite(bytes) || bytes < 0) return "NOT REPORTED";
-    if (bytes === 0) return "0 B";
-    const units = ["B","KB","MB","GB","TB"];
-    const power = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-    return (bytes / Math.pow(1024,power)).toFixed(power >= 3 ? 2 : 1) + " " + units[power];
-  }
+
 
   function buildDeviceInventoryReport(result) {
     const lines = [
