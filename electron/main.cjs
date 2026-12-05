@@ -197,7 +197,7 @@ async function collectSecurityPostureSnapshot() {
   if (process.platform !== "win32") {
     return { supported:false, platform:process.platform, reason:"Windows security posture inspection is only available in the Windows desktop build." };
   }
-  const script = \`$ErrorActionPreference = 'Stop'
+  const script = `$ErrorActionPreference = 'Stop'
 $defender = [ordered]@{ available=$false; antivirusEnabled=$null; antispywareEnabled=$null; realTimeProtectionEnabled=$null; signatureAgeDays=$null; signatureLastUpdated=$null; error=$null }
 try {
   $mp = Get-MpComputerStatus -ErrorAction Stop
@@ -246,7 +246,7 @@ try {
   bitlockerVolumes=@($bitlocker); uac=$uac; latestUpdate=$latestUpdate
   scope='LOCAL WINDOWS DEFENDER / SECURE BOOT / BITLOCKER / UAC / HOTFIX METADATA'
   systemChangesMade=$false; privilegeEscalationRequested=$false; networkRequestsMade=$false
-} | ConvertTo-Json -Depth 6 -Compress\`;
+} | ConvertTo-Json -Depth 6 -Compress`;
   const { stdout } = await execFileAsync("powershell.exe", [
     "-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",script
   ], { windowsHide:true, timeout:30000, maxBuffer:2*1024*1024, encoding:"utf8" });
