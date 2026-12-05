@@ -241,7 +241,6 @@ public class NetworkRadarPlugin extends Plugin {
             if (currentNow != null) result.put("currentNowMilliamps", currentNow);
             if (technology != null) result.put("technology", technology);
             if (powerSave != null) result.put("powerSaveMode", powerSave);
-            result.put("batteryHealthPercent", JSObject.NULL);
             result.put("scope", "ANDROID BATTERY STATUS / BATTERY MANAGER / POWER MANAGER");
             result.put("systemChangesMade", false);
             result.put("permissionsAdded", false);

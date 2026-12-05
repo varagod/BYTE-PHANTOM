@@ -3172,7 +3172,7 @@
         break;
       case "status":
         terminalLine("CORE: ONLINE | MODE: LOCAL / READ-ONLY + SIM MODULES", "success");
-        terminalLine("LIVE MODULES: 07 / 12 | FIVE OTHER MODULES: SIMULATED", "info");
+        terminalLine("LIVE MODULES: 08 / 12 | FOUR OTHER MODULES: SIMULATED", "info");
         terminalLine("OPERATIONS THIS SESSION: " + operationCount, "info");
         break;
       case "modules":

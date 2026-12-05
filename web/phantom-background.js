@@ -207,9 +207,10 @@
     const drawSize = Math.min(width * 0.46, height * 0.70);
 
     if (scene === 5) drawAscii(time, centerX, centerY, drawSize * 0.98);
-    else if (scene === 7) drawEchoes(time, centerX, centerY, drawSize);
-    else {
-      if (scene === 7) drawCity(time);
+    else if (scene === 7) {
+      drawCity(time);
+      drawEchoes(time, centerX, centerY, drawSize);
+    } else {
       if (scene === 9 && ready) {
         ctx.save();
         ctx.globalAlpha = 0.22;
