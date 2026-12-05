@@ -1,8 +1,14 @@
-# BYTE PHANTOM v1.25.0
+# BYTE PHANTOM v1.26.0
 
 **DIGITAL GHOST · CYBERSECURITY & NETWORK INTELLIGENCE**
 
-BYTE PHANTOM is a local-first Cybersecurity & Network Intelligence workstation. Version 1.21.0 replaces the fictional PASSWORD CRACKER card with CREDENTIAL LAB, a cross-platform local password generator powered by Web Crypto getRandomValues. It offers 12–64 character lengths, selectable character groups, and copy-on-request without saving generated secrets.
+BYTE PHANTOM is a local-first Cybersecurity & Network Intelligence workstation for Windows and Android. Version 1.26.0 adds a cross-platform SECURITY POSTURE AUDIT with read-only checks for Microsoft Defender, Secure Boot, BitLocker, UAC and Windows update metadata, plus Android security patch, screen-lock, storage-encryption and app-build signals. Unsupported values are reported as unavailable rather than guessed.
+
+## v1.26.0 — SECURITY POSTURE AUDIT
+- Replaced the final fictional training card with a live cross-platform read-only security posture audit; 12-card catalogue preserved.
+- Windows: Microsoft Defender, real-time protection, signature age, Secure Boot (when supported), BitLocker volume protection, UAC and latest installed hotfix.
+- Android: security patch level, secure-screen-lock signal, storage encryption, target SDK and BYTE PHANTOM debug/version metadata.
+- No remediation, settings changes, elevation, network probes or additional Android permissions. Play Protect and bootloader state remain explicitly unavailable.
 
 ## v1.24.0 — COMBINED VISUAL ENGINE + POWER & BATTERY INTELLIGENCE
 - Applied the combined logo-driven background study to the real application without replacing the existing intro or any production page content.
