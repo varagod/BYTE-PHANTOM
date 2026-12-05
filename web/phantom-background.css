@@ -1,0 +1,20 @@
+/* BYTE PHANTOM v1.24.0 — logo-derived background / menu transition layer */
+.phantom-backdrop{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.47;mix-blend-mode:screen}
+#phantomTransition{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:screen}
+#phantomTransition.fire{animation:bpTransitionFlash .58s steps(2,end)}
+#phantomTransition:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 4%,rgba(91,238,255,.13) 37%,rgba(178,93,255,.19) 58%,transparent 94%)}
+#phantomTransition:after{content:"";position:absolute;left:0;right:0;top:var(--glitch-y,42%);height:var(--glitch-height,28px);background:rgba(225,237,255,.07);box-shadow:0 10px 0 rgba(87,237,255,.08),0 -8px 0 rgba(181,92,255,.1)}
+@keyframes bpTransitionFlash{0%{opacity:0;transform:translateX(-22%)}16%{opacity:.95;transform:translateX(4%)}31%{opacity:.25;transform:translateX(-9%)}58%{opacity:.82;transform:translateX(9%)}100%{opacity:0;transform:translateX(27%)}}
+#phantomCodeBurst{position:fixed;inset:0;z-index:46;display:grid;align-content:center;justify-content:center;gap:4px;overflow:hidden;pointer-events:none;opacity:0}
+#phantomCodeBurst span{font:10px var(--mono);letter-spacing:2px;color:rgba(138,241,255,.42);white-space:nowrap;transform:translateX(var(--line-shift,0))}
+#phantomCodeBurst.fire{animation:bpCodeBurst .56s steps(2,end)}
+@keyframes bpCodeBurst{0%{opacity:0;filter:blur(2px)}25%{opacity:.68}52%{opacity:.20;transform:translateX(-14px)}100%{opacity:0;transform:translateX(18px);filter:blur(0)}}
+.phantom-background-hud{position:fixed;z-index:12;right:20px;bottom:14px;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 270px);padding:7px 9px;border:1px solid rgba(117,214,229,.13);border-radius:5px;background:rgba(5,8,15,.72);backdrop-filter:blur(10px);color:#7899a5;font:9px var(--mono);letter-spacing:.8px;pointer-events:auto}
+.phantom-background-hud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phantom-background-hud button{border:0;border-left:1px solid rgba(117,214,229,.14);padding:0 0 0 9px;background:transparent;color:#9eb3bd;font:9px var(--mono);white-space:nowrap;cursor:pointer}
+.phantom-background-hud button:hover{color:var(--cyan)}
+.phantom-page-transition .page.active{animation:bpPageGlitchIn .54s steps(2,end) both}
+@keyframes bpPageGlitchIn{0%{opacity:0;transform:translateX(22px) skewX(-1deg);clip-path:inset(0 0 0 100%)}32%{opacity:1;transform:translateX(-5px) skewX(1deg);clip-path:inset(12% 0 55% 0)}58%{clip-path:inset(0);transform:translateX(2px)}100%{transform:none;opacity:1}}
+@media(max-width:860px){.phantom-background-hud{right:10px;bottom:9px;max-width:calc(100vw - 94px);font-size:8px}.phantom-background-hud button{font-size:8px}}
+@media(max-width:560px){.phantom-background-hud{gap:6px;right:6px;bottom:5px;padding:5px 6px;max-width:calc(100vw - 86px)}.phantom-background-hud span{max-width:104px}.phantom-background-hud button{padding-left:6px;font-size:7px}}
+@media(prefers-reduced-motion:reduce){#phantomTransition.fire,#phantomCodeBurst.fire,.phantom-page-transition .page.active{animation-duration:.01ms!important}}

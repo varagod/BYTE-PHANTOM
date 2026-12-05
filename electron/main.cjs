@@ -217,7 +217,7 @@ $rows = @(foreach ($battery in $devices) {
 })
 $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
 $uptime = $null
-if ($null -ne $os -and $null -ne $os.LastBootUpTime) { $uptime = [Math]::Max(0, [long]((Get-Date) - $os.LastBootUpTime).TotalSeconds) }
+if ($null -ne $os -and $null -ne $os.LastBootUpTime) { $uptime = [Math]::Max(0, [long](((Get-Date) - $os.LastBootUpTime).TotalSeconds)) }
 $plan = 'NOT REPORTED'
 try { $plan = (powercfg.exe /GETACTIVESCHEME 2>$null | Out-String).Trim(); if (-not $plan) { $plan = 'NOT REPORTED' } } catch {}
 $payload = [pscustomobject]@{

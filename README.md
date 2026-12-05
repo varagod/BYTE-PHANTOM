@@ -1,8 +1,21 @@
-# BYTE PHANTOM v1.23.0
+# BYTE PHANTOM v1.24.0
 
 **DIGITAL GHOST · CYBERSECURITY & NETWORK INTELLIGENCE**
 
 BYTE PHANTOM is a local-first Cybersecurity & Network Intelligence workstation. Version 1.21.0 replaces the fictional PASSWORD CRACKER card with CREDENTIAL LAB, a cross-platform local password generator powered by Web Crypto getRandomValues. It offers 12–64 character lengths, selectable character groups, and copy-on-request without saving generated secrets.
+
+## v1.24.0 — COMBINED VISUAL ENGINE + POWER & BATTERY INTELLIGENCE
+- Applied the combined logo-driven background study to the real application without replacing the existing intro or any production page content.
+- Preserved the current boot intro, logo, boot log, progress bar and skip action.
+- Preserved all six navigation labels, their order, WORKSPACE/SYSTEM grouping, and original sidebar placement.
+- Added a dedicated logo-derived Canvas layer with 10 visual states: identity trace, left/right glance, left/right profile, ASCII reconstruction, signal corruption, ghost echo array, dither collapse and phantom core.
+- Retained the existing Matrix Rain as an independent always-on layer. Added 1-bit Bayer dithering, ASCII glyph conversion, sliced parallax/glitch, code-burst transitions and automatic background rotation every 8.5 seconds.
+- Navigation changes now trigger a short code/glitch transition and a page-specific background state. A compact HUD offers manual next-scene and logo-animation pause controls.
+- Replaced the fictional IP TRACE card with POWER & BATTERY INTELLIGENCE, a real cross-platform read-only module.
+- Windows reads Win32_Battery charge/status/runtime, optional root/WMI designed/full-charge capacity for a capacity-ratio health estimate, active power scheme and OS uptime.
+- Android reads ACTION_BATTERY_CHANGED, BatteryManager and PowerManager: battery percentage, state, health, plug source, temperature/voltage when exposed, optional current/charge counters and power-save mode.
+- No battery calibration/control or power-plan changes are made. No new Android permission or network request is introduced. Missing battery-health values remain unavailable rather than guessed.
+- The catalogue remains at 12 cards: eight live tools and four clearly labelled simulations.
 
 ## v1.23.0 — CAMERA PRIVACY AUDIT
 - Replaced the fictional CAMERA ACCESS card with a real, read-only camera privacy audit and a direct system-settings shortcut.
