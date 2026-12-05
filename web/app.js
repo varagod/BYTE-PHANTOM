@@ -2961,7 +2961,6 @@
         getPowerBatterySnapshot: () => desktop.getPowerBatterySnapshot(),
         getDeviceInventory: () => desktop.getDeviceInventory(),
         getSecurityPosture: () => desktop.getSecurityPosture(),
-        getSecurityPosture: () => desktop.getSecurityPosture(),
         pickAndHashFile: expectedSha256 => desktop.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         applyDnsResolver: settings => desktop.applyDnsResolver(settings || {}),
         restoreDnsResolver: options => desktop.restoreDnsResolver(options || {})
@@ -3004,7 +3003,6 @@
         openCameraPrivacySettings: () => networkRadarAndroidPlugin.openCameraPrivacySettings(),
         getPowerBatterySnapshot: () => networkRadarAndroidPlugin.getPowerBatterySnapshot(),
         getDeviceInventory: () => networkRadarAndroidPlugin.getDeviceInventory(),
-        getSecurityPosture: () => networkRadarAndroidPlugin.getSecurityPosture(),
         getSecurityPosture: () => networkRadarAndroidPlugin.getSecurityPosture(),
         pickAndHashFile: expectedSha256 => networkRadarAndroidPlugin.pickAndHashFile({expectedSha256: expectedSha256 || ""}),
         openDnsSettings: () => networkRadarAndroidPlugin.openDnsSettings()
